@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IUB Admission Countdown - Premium</title>
+
+<style>
+:root {
+    --primary: #00f2ff;
+    --secondary: #7000ff;
+    --accent: #ff0055;
+    --glass: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.1);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body {
+    width:100%; min-height:100vh;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    background: #050505;
+    display:flex; justify-content:center; align-items:center;
+    overflow-x:hidden;
+    color: white;
+}
+
+/* এনিমেটেড ব্যাকগ্রাউন্ড */
+.bg-blobs {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1; overflow: hidden;
+}
+.blob {
+    position: absolute; width: 500px; height: 500px;
+    filter: blur(80px); opacity: 0.3; animation: move 20s infinite alternate;
+}
+.blob.blue { background: radial-gradient(circle, var(--primary), transparent 70%); left: -100px; top: -100px; }
+.blob.purple { background: radial-gradient(circle, var(--secondary), transparent 70%); right: -100px; bottom: -100px; animation-delay: -5s; }
+
+@keyframes move {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(100px, 50px) scale(1.2); }
+}
+
+.container {
+    position:relative; z-index:2;
+    backdrop-filter: blur(20px);
+    background: var(--glass);
+    border-radius: 30px;
+    padding: 30px;
+    max-width: 450px; width: 92%;
+    border: 1px solid var(--border);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    text-align: center;
+}
+
+.bismillah {
+    font-size: 20px; font-weight: 700;
+    background: linear-gradient(to right, #00f2ff, #00ff88);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+}
+
+.title { font-size: 22px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 1px;}
+.exam-date { color: #ffd700; font-size: 15px; margin-top: 4px; font-weight: 600; }
+
+/* ক্লক স্টাইল */
+#analogClock {
+    background: rgba(0,0,0,0.5);
+    border-radius: 50%;
+    margin: 20px auto;
+    display: block;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 15px rgba(0, 242, 255, 0.2);
+}
+
+.live-info { font-size: 14px; color: #00ffb3; margin-bottom: 20px; }
+
+/* কন্টডাউন গ্রিড */
+.countdown-box {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-bottom: 25px;
+}
+.time-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px 5px;
+}
+.number { font-size: 24px; font-weight: 800; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+.label { font-size: 10px; text-transform: uppercase; color: #888; margin-top: 4px; }
+
+/* RGB Motivation Box */
+.motivation-card {
+    margin-top: 10px;
+    padding: 20px;
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    position: relative;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    animation: rgbBorder 5s linear infinite;
+}
+
+@keyframes rgbBorder {
+    0% { border-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+    33% { border-color: var(--secondary); box-shadow: 0 0 10px var(--secondary); }
+    66% { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    100% { border-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+}
+
+.quote {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.signature-box {
+    display: inline-block;
+    padding: 5px 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+}
+
+.signature {
+    font-size: 12px;
+    font-weight: 600;
+    color: #00f2ff;
+    letter-spacing: 0.5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-blobs">
+    <div class="blob blue"></div>
+    <div class="blob purple"></div>
+</div>
+
+<div class="container">
+    <div class="bismillah">🕋 বিসমিল্লাহির রাহমানির রাহিম</div>
+    <div class="title">IUB Admission Countdown 🔊</div>
+    <div class="exam-date">📌 Exam Date: 24 April, 2026</div>
+
+    <canvas id="analogClock" width="220" height="220"></canvas>
+
+    <div class="live-info">
+        <span id="dayName">--</span> | <span id="liveTime">--</span>
+    </div>
+
+    <div class="countdown-box">
+        <div class="time-box"><div class="number" id="days">00</div><div class="label">Days</div></div>
+        <div class="time-box"><div class="number" id="hours">00</div><div class="label">Hours</div></div>
+        <div class="time-box"><div class="number" id="minutes">00</div><div class="label">Min</div></div>
+        <div class="time-box"><div class="number" id="seconds">00</div><div class="label">Sec</div></div>
+    </div>
+
+    <div class="motivation-card">
+        <div class="quote">“পড়াশোনা করে যে,<br>গাড়িঘোড়ায় ওঠে সে!”</div>
+        <div class="signature-box">
+            <div class="signature">✨ SW I Anika, cse(iub) inshallah</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const examDate = new Date("April 24, 2026 00:00:00").getTime();
+const banglaDays = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+
+function updateApp() {
+    const now = new Date();
+    document.getElementById("dayName").innerText = "আজ " + banglaDays[now.getDay()];
+    document.getElementById("liveTime").innerText = now.toLocaleTimeString();
+
+    const diff = examDate - now.getTime();
+    if (diff > 0) {
+        document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+        document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+        document.getElementById("minutes").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+        document.getElementById("seconds").innerText = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+    } else {
+        document.querySelector(".countdown-box").innerHTML = "<div style='grid-column: span 4; font-weight:bold; color:var(--primary)'>পরীক্ষা শুরু হয়ে গেছে! শুভকামনা।</div>";
+    }
+}
+setInterval(updateApp, 1000);
+
+// এনালগ ঘড়ি
+const canvas = document.getElementById("analogClock");
+const ctx = canvas.getContext("2d");
+const radius = canvas.height / 2;
+const drawRadius = radius * 0.85;
+ctx.translate(radius, radius);
+
+function drawClock() {
+    ctx.clearRect(-radius, -radius, canvas.width, canvas.height);
+
+    ctx.font = "bold 15px Arial";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+
+    for(let num = 1; num <= 12; num++){
+        let ang = num * Math.PI / 6;
+        ctx.rotate(ang);
+        ctx.translate(0, -drawRadius * 0.82);
+        ctx.rotate(-ang);
+        ctx.fillText(num.toString(), 0, 0);
+        ctx.rotate(ang);
+        ctx.translate(0, drawRadius * 0.82);
+        ctx.rotate(-ang);
+    }
+
+    for(let i = 0; i < 60; i++){
+        let ang = i * Math.PI / 30;
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(0, -drawRadius);
+        ctx.lineTo(0, i % 5 === 0 ? -drawRadius + 8 : -drawRadius + 4);
+        ctx.strokeStyle = i % 5 === 0 ? '#00f2ff' : '#444';
+        ctx.lineWidth = i % 5 === 0 ? 2 : 1;
+        ctx.stroke();
+        ctx.rotate(-ang);
+    }
+
+    const now = new Date();
+    let h = now.getHours() % 12;
+    let m = now.getMinutes();
+    let s = now.getSeconds();
+
+    drawHand(ctx, (h + m/60) * Math.PI/6, drawRadius*0.5, 4, '#00f2ff'); 
+    drawHand(ctx, (m + s/60) * Math.PI/30, drawRadius*0.7, 3, '#7000ff'); 
+    drawHand(ctx, s * Math.PI/30, drawRadius*0.85, 1.5, '#ff0055'); 
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, 2 * Math.PI);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+}
+
+function drawHand(ctx, pos, length, width, color) {
+    ctx.beginPath();
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = color;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = color;
+    ctx.moveTo(0,0);
+    ctx.rotate(pos);
+    ctx.lineTo(0, -length);
+    ctx.stroke();
+    ctx.rotate(-pos);
+    ctx.shadowBlur = 0;
+}
+setInterval(drawClock, 1000);
+drawClock();
+</script>
+
+</body>
+</html>
